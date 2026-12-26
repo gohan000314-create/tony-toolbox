@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 片头动画工作台 · Intro Studio</title>
+  <style>
+    :root {
+      --bg-app: #0c0d10;
+      --bg-panel: #13151a;
+      --bg-card: #1a1d24;
+      --bg-card-hover: #222630;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-main: #f3f4f6;
+      --text-sub: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --success: #10b981;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", -apple-system, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      height: 56px;
+      padding: 0 20px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+    .badge-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #7477f5, #5b52ef);
+      transform: translateY(-1px);
+    }
+
+    /* 主体三栏布局 */
+    .workspace {
+      height: calc(100vh - 56px);
+      display: grid;
+      grid-template-columns: 320px 1fr 330px;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel-left { border-right: 1px solid var(--border); }
+    .panel-right { border-left: 1px solid var(--border); }
+
+    .panel::-webkit-scrollbar { width: 6px; }
+    .panel::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 3px;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 厂商网格 */
+    .brand-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .brand-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .brand-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .brand-card.active {
+      background: var(--accent-soft);
+      border-color: #818cf8;
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35) inset;
+    }
+    .brand-card .logo-box {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f3f4f6;
+    }
+    .brand-card .logo-box svg {
+      width: 24px;
+      height: 24px;
+    }
+    .brand-card .b-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-main);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* 比例网格 */
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .ratio-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .ratio-btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+    .ratio-btn.active {
+      background: var(--accent-soft);
+      border-color: #818cf8;
+    }
+    .ratio-shape {
+      border: 1.5px solid currentColor;
+      border-radius: 3px;
+      opacity: 0.85;
+    }
+    .ratio-label { font-size: 12px; font-weight: 600; }
+    .ratio-res { font-size: 10px; color: var(--text-dim); }
+
+    /* 暗夜/明亮切换 */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .seg-btn {
+      height: 34px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: #2b303d;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 表单控件 */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text-main);
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: #818cf8;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+      line-height: 1.5;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .upload-preview {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .upload-preview img { width: 26px; height: 26px; object-fit: contain; }
+
+    /* 开关行 */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #333845;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.18s;
+    }
+    .switch input:checked + .slider { background: #6366f1; }
+    .switch input:checked + .slider:before { transform: translateX(16px); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #6366f1;
+      cursor: pointer;
+    }
+
+    /* 中央舞台区 */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.07), transparent 60%),
+        #0a0b0e;
+      position: relative;
+      overflow: hidden;
+    }
+    .stage-info-bar {
+      height: 40px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .stage-viewport {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+    .canvas-shell {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #181818;
+    }
+    #previewCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    /* 底部播放控制条 */
+    .transport {
+      height: 70px;
+      padding: 0 22px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .play-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+    .play-btn:hover { transform: scale(1.06); }
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--text-sub);
+      min-width: 86px;
+      text-align: center;
+    }
+    .scrub-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .timeline-markers {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-dim);
+      padding: 0 2px;
+    }
+
+    /* 导出遮罩层 */
+    .export-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .export-overlay.show { display: flex; }
+    .export-modal {
+      width: 380px;
+      background: #161922;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #06b6d4);
+      transition: width 0.08s linear;
+    }
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: rgba(24, 28, 38, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 270px 1fr 270px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand-title">
+      <div class="brand-dot">AI</div>
+      <span>AI 片头动画工作台</span>
+      <span class="badge-pill">12 家官方矢量库 · 60FPS 离线导出</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="btnReplay" title="从头播放 (Space)">↻ 重播预览</button>
+      <button class="btn" id="btnSnapshot" title="保存当前帧高清 PNG">📷 导出当前帧 PNG</button>
+      <button class="btn btn-primary" id="btnExportVideo">⬇ 导出高清视频（含音效）</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左侧栏：AI 厂商库 + 主题 + 画幅比例 -->
+    <aside class="panel panel-left">
+      <div class="section">
+        <div class="section-title">
+          <span>选择 AI 厂商</span>
+          <span id="brandCountLabel" style="color:#818cf8;font-weight:500;">12 家已收录</span>
+        </div>
+        <div class="brand-grid" id="brandGrid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>片头外观模式</span></div>
+        <div class="segmented" id="themeSwitch">
+          <button class="seg-btn active" data-theme="dark">🌙 暗夜模式</button>
+          <button class="seg-btn" data-theme="light">☀️ 明亮模式</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>视频画幅比例</span></div>
+        <div class="ratio-grid" id="ratioGrid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>自定义 Logo 与名称</span></div>
+        <div class="field">
+          <label><span>厂商显示名称</span></label>
+          <input type="text" id="inputBrandName" placeholder="例如：ChatGPT / 我的 AI" />
+        </div>
+        <div class="field">
+          <label>
+            <span>替换 Logo 图片（PNG / SVG）</span>
+            <button id="btnResetLogo" style="background:none;border:none;color:#818cf8;cursor:pointer;font-size:11px;display:none;">恢复官方 Logo</button>
+          </label>
+          <div class="upload-row">
+            <div class="upload-preview" id="logoPreviewBox"></div>
+            <button class="btn" id="btnUploadLogo" style="flex:1;justify-content:center;">上传自定义 Logo</button>
+            <input type="file" id="fileLogoInput" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden />
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中央实时预览舞台 -->
+    <section class="stage-col">
+      <div class="stage-info-bar">
+        <span id="stageSpecText">ChatGPT · 暗夜模式 · 3:4 (1080×1440) · 60fps</span>
+        <span id="stagePhaseText">准备就绪</span>
+      </div>
+
+      <div class="stage-viewport" id="stageViewport">
+        <div class="canvas-shell" id="canvasShell">
+          <canvas id="previewCanvas" width="1080" height="1440"></canvas>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button class="play-btn" id="btnPlayPause" title="播放 / 暂停 (Space)">▶</button>
+        <div class="time-readout" id="timeReadout">0.00 / 3.00s</div>
+        <div class="scrub-wrap">
+          <input type="range" id="timelineScrubber" min="0" max="3" step="0.01" value="0" />
+          <div class="timeline-markers">
+            <span>开场</span>
+            <span>打字输入</span>
+            <span>鼠标瞄准</span>
+            <span>点击发送</span>
+            <span>启动衔接</span>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-sub);cursor:pointer;user-select:none;">
+          <input type="checkbox" id="chkLoop" checked /> 循环
+        </label>
+      </div>
+    </section>
+
+    <!-- 右侧栏：文案编辑 + 动效与音效设置 -->
+    <aside class="panel panel-right">
+      <div class="section">
+        <div class="section-title"><span>输入框与文案定制</span></div>
+        <div class="field">
+          <label>
+            <span>输入框打字内容</span>
+            <span id="charCountLabel" style="color:var(--text-dim);">0 字</span>
+          </label>
+          <textarea id="inputPromptText" placeholder="输入想要在片头打字显示的文字...">用6.3Astra的方式展示一下Chrisbrown ，开始干吧！</textarea>
+        </div>
+
+        <div class="field">
+          <label><span>欢迎主标题</span></label>
+          <input type="text" id="inputGreetingText" placeholder="今天有什么可以帮您？" />
+        </div>
+
+        <div class="field">
+          <label><span>发送后响应提示语（留空仅显示光球）</span></label>
+          <input type="text" id="inputReplyStatus" placeholder="正在启动 6.3 Astra 视觉模式..." />
+        </div>
+
+        <div class="field">
+          <label><span>底部功能胶囊（逗号分隔）</span></label>
+          <input type="text" id="inputPillsText" placeholder="搜索, 推理" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>时长与声画动效</span></div>
+        <div class="field">
+          <label>
+            <span>片头总时长</span>
+            <span id="durationValLabel" style="color:#a5b4fc;font-weight:600;">3.0 秒</span>
+          </label>
+          <input type="range" id="rangeDuration" min="2.0" max="6.0" step="0.5" value="3.0" />
+        </div>
+
+        <div class="field">
+          <label><span>打字与点击音效风格</span></label>
+          <select id="selectSoundStyle">
+            <option value="thock" selected>定制静音机械轴 + 微动点击 + 发送音</option>
+            <option value="mac">Mac 轻脆薄膜键盘 + 微动点击 + 发送音</option>
+            <option value="off">纯画面静音模式</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <span>显示 Logo 与欢迎标题</span>
+          <label class="switch">
+            <input type="checkbox" id="chkShowGreeting" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span>显示底部功能胶囊</span>
+          <label class="switch">
+            <input type="checkbox" id="chkShowPills" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span>电影级微镜头推近动效</span>
+          <label class="switch">
+            <input type="checkbox" id="chkCameraMotion" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span>点击后气泡弹起转场</span>
+          <label class="switch">
+            <input type="checkbox" id="chkEnableBubble" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border);">
+        <div style="font-size:11px;line-height:1.6;color:var(--text-dim);">
+          提示：点击顶部「导出高清视频」将按当前所选比例原生分辨率（如 1080×1440 / 1920×1080）以 60fps 离线录制并自动混入实时合成的键盘与点击音效。
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 导出进度弹窗 -->
+  <div class="export-overlay" id="exportOverlay">
+    <div class="export-modal">
+      <div style="font-size:15px;font-weight:700;" id="exportTitle">正在渲染并录制高清片头...</div>
+      <div style="font-size:12px;color:var(--text-sub);" id="exportDesc">请保持当前标签页在前台以保证 60fps 帧率丝滑稳定</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="exportProgressFill"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-sub);">
+        <span id="exportFormatInfo">格式检测中...</span>
+        <span id="exportPercent">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./brands.js"></script>
+  <script src="./audio-engine.js"></script>
+  <script src="./renderer.js"></script>
+  <script>
+    (function () {
+      const brands = window.AI_BRANDS || [];
+      const renderer = new window.IntroCanvasRenderer();
+      const audioEngine = new window.IntroAudioEngine();
+
+      const canvas = document.getElementById("previewCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const stageViewport = document.getElementById("stageViewport");
+      const canvasShell = document.getElementById("canvasShell");
+
+      // 全局工作台状态
+      const state = {
+        brand: brands[0],
+        brandName: brands[0].name,
+        customBrandNameEdited: false,
+        customLogoImg: null,
+        theme: "dark",
+        aspect: "3:4",
+        promptText: "用6.3Astra的方式展示一下Chrisbrown ，开始干吧！",
+        greetingText: brands[0].greeting,
+        replyStatus: brands[0].replyStatus,
+        pillsText: brands[0].pills.join(", "),
+        duration: 3.0,
+        soundStyle: "thock",
+        showGreeting: true,
+        showPills: true,
+        enableCameraMotion: true,
+        enableBubble: true,
+      };
+
+      let timeline = window.buildTimeline(state.promptText, state.duration, state.enableBubble);
+      let currentTime = 0;
+      let isPlaying = true;
+      let isExporting = false;
+      let lastRafTs = null;
+      let lastTriggeredCharIdx = -1;
+      let triggeredClickDown = false;
+      let triggeredClickUp = false;
+      let triggeredSendChime = false;
+
+      // UI 元素引用
+      const el = {
+        brandGrid: document.getElementById("brandGrid"),
+        ratioGrid: document.getElementById("ratioGrid"),
+        themeSwitch: document.getElementById("themeSwitch"),
+        inputBrandName: document.getElementById("inputBrandName"),
+        logoPreviewBox: document.getElementById("logoPreviewBox"),
+        btnUploadLogo: document.getElementById("btnUploadLogo"),
+        btnResetLogo: document.getElementById("btnResetLogo"),
+        fileLogoInput: document.getElementById("fileLogoInput"),
+        inputPromptText: document.getElementById("inputPromptText"),
+        inputGreetingText: document.getElementById("inputGreetingText"),
+        inputReplyStatus: document.getElementById("inputReplyStatus"),
+        inputPillsText: document.getElementById("inputPillsText"),
+        charCountLabel: document.getElementById("charCountLabel"),
+        rangeDuration: document.getElementById("rangeDuration"),
+        durationValLabel: document.getElementById("durationValLabel"),
+        selectSoundStyle: document.getElementById("selectSoundStyle"),
+        chkShowGreeting: document.getElementById("chkShowGreeting"),
+        chkShowPills: document.getElementById("chkShowPills"),
+        chkCameraMotion: document.getElementById("chkCameraMotion"),
+        chkEnableBubble: document.getElementById("chkEnableBubble"),
+        chkLoop: document.getElementById("chkLoop"),
+        btnPlayPause: document.getElementById("btnPlayPause"),
+        btnReplay: document.getElementById("btnReplay"),
+        btnSnapshot: document.getElementById("btnSnapshot"),
+        btnExportVideo: document.getElementById("btnExportVideo"),
+        timelineScrubber: document.getElementById("timelineScrubber"),
+        timeReadout: document.getElementById("timeReadout"),
+        stageSpecText: document.getElementById("stageSpecText"),
+        stagePhaseText: document.getElementById("stagePhaseText"),
+        exportOverlay: document.getElementById("exportOverlay"),
+        exportProgressFill: document.getElementById("exportProgressFill"),
+        exportPercent: document.getElementById("exportPercent"),
+        exportFormatInfo: document.getElementById("exportFormatInfo"),
+        toast: document.getElementById("toast"),
+      };
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.toast.classList.remove("show"), 2600);
+      }
+
+      function resetAudioTriggers(fromTime) {
+        lastTriggeredCharIdx = -1;
+        for (let i = 0; i < timeline.charTimes.length; i++) {
+          if (timeline.charTimes[i].time < fromTime) lastTriggeredCharIdx = i;
+        }
+        triggeredClickDown = fromTime > timeline.clickDown;
+        triggeredClickUp = fromTime > timeline.clickUp;
+        triggeredSendChime = fromTime > timeline.sendTrigger;
+      }
+
+      function rebuildTimeline() {
+        timeline = window.buildTimeline(state.promptText, state.duration, state.enableBubble);
+        el.timelineScrubber.max = String(state.duration);
+        el.charCountLabel.textContent = `${Array.from(state.promptText).length} 字`;
+        resetAudioTriggers(currentTime);
+        updateSpecText();
+      }
+
+      function updateSpecText() {
+        const preset = window.ASPECT_PRESETS[state.aspect];
+        const themeLabel = state.theme === "dark" ? "暗夜模式" : "明亮模式";
+        el.stageSpecText.textContent = `${state.brandName} · ${themeLabel} · ${preset.short} (${preset.width}×${preset.height}) · 60fps`;
+      }
+
+      function updateCanvasSize() {
+        const preset = window.ASPECT_PRESETS[state.aspect];
+        canvas.width = preset.width;
+        canvas.height = preset.height;
+        fitCanvasInViewport();
+        updateSpecText();
+      }
+
+      function fitCanvasInViewport() {
+        const preset = window.ASPECT_PRESETS[state.aspect];
+        const vw = Math.max(200, stageViewport.clientWidth - 40);
+        const vh = Math.max(200, stageViewport.clientHeight - 40);
+        const scale = Math.min(vw / preset.width, vh / preset.height);
+        const dispW = Math.round(preset.width * scale);
+        const dispH = Math.round(preset.height * scale);
+        canvasShell.style.width = dispW + "px";
+        canvasShell.style.height = dispH + "px";
+        canvas.style.width = dispW + "px";
+        canvas.style.height = dispH + "px";
+      }
+
+      function updateLogoPreviewBox() {
+        el.logoPreviewBox.innerHTML = "";
+        if (state.customLogoImg) {
+          const img = document.createElement("img");
+          img.src = state.customLogoImg.src;
+          el.logoPreviewBox.appendChild(img);
+          el.btnResetLogo.style.display = "inline";
+        } else {
+          el.logoPreviewBox.innerHTML = state.brand.svg;
+          const svg = el.logoPreviewBox.querySelector("svg");
+          if (svg) {
+            svg.style.width = "22px";
+            svg.style.height = "22px";
+            svg.style.color = "#f3f4f6";
+          }
+          el.btnResetLogo.style.display = "none";
+        }
+      }
+
+      // 渲染厂商选择卡片
+      function initBrandGrid() {
+        el.brandGrid.innerHTML = "";
+        brands.forEach((b) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "brand-card" + (b.id === state.brand.id ? " active" : "");
+          card.dataset.id = b.id;
+          card.innerHTML = `<div class="logo-box">${b.svg}</div><div class="b-name">${b.name}</div>`;
+          card.addEventListener("click", () => selectBrand(b.id));
+          el.brandGrid.appendChild(card);
+        });
+      }
+
+      function selectBrand(id) {
+        const b = brands.find((x) => x.id === id);
+        if (!b) return;
+        state.brand = b;
+        state.brandName = b.name;
+        state.customBrandNameEdited = false;
+        state.greetingText = b.greeting;
+        state.replyStatus = b.replyStatus;
+        state.pillsText = b.pills.join(", ");
+
+        el.inputBrandName.value = state.brandName;
+        el.inputGreetingText.value = state.greetingText;
+        el.inputReplyStatus.value = state.replyStatus;
+        el.inputPillsText.value = state.pillsText;
+
+        document.querySelectorAll(".brand-card").forEach((c) => {
+          c.classList.toggle("active", c.dataset.id === id);
+        });
+        updateLogoPreviewBox();
+        updateSpecText();
+        restartPlayback(false);
+      }
+
+      // 渲染视频比例选择网格
+      function initRatioGrid() {
+        const shapes = {
+          "3:4": [15, 20],
+          "9:16": [12, 21],
+          "16:9": [24, 14],
+          "1:1": [17, 17],
+          "4:3": [21, 16],
+          "21:9": [27, 12],
+        };
+        el.ratioGrid.innerHTML = "";
+        Object.entries(window.ASPECT_PRESETS).forEach(([key, preset]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ratio-btn" + (key === state.aspect ? " active" : "");
+          btn.dataset.ratio = key;
+          const [sw, sh] = shapes[key] || [18, 18];
+          btn.innerHTML = `
+            <div class="ratio-shape" style="width:${sw}px;height:${sh}px;"></div>
+            <div class="ratio-label">${preset.short}</div>
+            <div class="ratio-res">${preset.width}×${preset.height}</div>
+          `;
+          btn.addEventListener("click", () => {
+            state.aspect = key;
+            document.querySelectorAll(".ratio-btn").forEach((b) =>
+              b.classList.toggle("active", b.dataset.ratio === key)
+            );
+            updateCanvasSize();
+            renderNow();
+          });
+          el.ratioGrid.appendChild(btn);
+        });
+      }
+
+      function getPhaseLabel(t) {
+        if (t < timeline.typeStart) return "Phase 1 · 开场入镜";
+        if (t <= timeline.typeEnd) return "Phase 2 · 节奏打字输入";
+        if (t < timeline.clickDown) return "Phase 3 · 鼠标瞄准发送键";
+        if (t < timeline.sendTrigger + 0.08) return "Phase 4 · 点击发送按键";
+        return state.enableBubble ? "Phase 5 · 消息弹出与启动" : "Phase 5 · 点击定格衔接";
+      }
+
+      function triggerRealtimeAudio(t) {
+        if (!isPlaying || state.soundStyle === "off") return;
+        // 仅在浏览器已解锁音频上下文时实时发声（点击过播放/重播按钮后自动解锁）
+        if (!audioEngine.ctx || audioEngine.ctx.state !== "running") return;
+        const now = audioEngine.ctx.currentTime;
+
+        for (let i = lastTriggeredCharIdx + 1; i < timeline.charTimes.length; i++) {
+          const ev = timeline.charTimes[i];
+          if (t >= ev.time) {
+            audioEngine.playKey(now, {
+              style: state.soundStyle,
+              isSpaceOrPunct: ev.isSpaceOrPunct,
+              isFinal: ev.isFinal,
+              pan: (Math.random() - 0.5) * 0.34,
+            });
+            lastTriggeredCharIdx = i;
+          } else {
+            break;
+          }
+        }
+        if (!triggeredClickDown && t >= timeline.clickDown) {
+          triggeredClickDown = true;
+          audioEngine.playMouseClick(now, true, state.soundStyle);
+        }
+        if (!triggeredClickUp && t >= timeline.clickUp) {
+          triggeredClickUp = true;
+          audioEngine.playMouseClick(now, false, state.soundStyle);
+        }
+        if (!triggeredSendChime && t >= timeline.sendTrigger) {
+          triggeredSendChime = true;
+          audioEngine.playSendChime(now, state.soundStyle);
+        }
+      }
+
+      function renderNow() {
+        renderer.renderFrame(ctx, state, timeline, currentTime);
+        el.timelineScrubber.value = currentTime.toFixed(2);
+        el.timeReadout.textContent = `${currentTime.toFixed(2)} / ${state.duration.toFixed(2)}s`;
+        el.stagePhaseText.textContent = getPhaseLabel(currentTime);
+      }
+
+      function restartPlayback(unlockAudio = true) {
+        if (unlockAudio) audioEngine.ensureContext();
+        currentTime = 0;
+        resetAudioTriggers(0);
+        isPlaying = true;
+        el.btnPlayPause.textContent = "❚❚";
+        lastRafTs = null;
+      }
+
+      // 主渲染循环
+      function tick(ts) {
+        if (!isExporting) {
+          if (isPlaying) {
+            if (lastRafTs !== null) {
+              const dt = Math.min(0.05, (ts - lastRafTs) / 1000);
+              currentTime += dt;
+              if (currentTime >= state.duration) {
+                if (el.chkLoop.checked) {
+                  currentTime = 0;
+                  resetAudioTriggers(0);
+                } else {
+                  currentTime = state.duration;
+                  isPlaying = false;
+                  el.btnPlayPause.textContent = "▶";
+                }
+              }
+            }
+            lastRafTs = ts;
+            triggerRealtimeAudio(currentTime);
+          } else {
+            lastRafTs = null;
+          }
+          renderNow();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // ==================== 一键高清视频导出（60fps Canvas + Web Audio 精准同步混录） ====================
+      function pickSupportedMime() {
+        const candidates = [
+          { mime: "video/mp4;codecs=avc1.640028,mp4a.40.2", ext: "mp4", label: "MP4 (H.264 + AAC)" },
+          { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4", label: "MP4 (H.264 + AAC)" },
+          { mime: "video/mp4", ext: "mp4", label: "MP4 (原生封装)" },
+          { mime: "video/webm;codecs=vp9,opus", ext: "webm", label: "WebM (VP9 + Opus)" },
+          { mime: "video/webm;codecs=vp8,opus", ext: "webm", label: "WebM (VP8 + Opus)" },
+          { mime: "video/webm", ext: "webm", label: "WebM" },
+        ];
+        if (typeof MediaRecorder === "undefined") return null;
+        for (const c of candidates) {
+          if (MediaRecorder.isTypeSupported(c.mime)) return c;
+        }
+        return null;
+      }
+
+      async function exportVideo() {
+        if (isExporting) return;
+        const format = pickSupportedMime();
+        if (!format) {
+          showToast("当前浏览器不支持 MediaRecorder 视频录制，请使用新版 Chrome 或 Edge。");
+          return;
+        }
+
+        isExporting = true;
+        const prevPlaying = isPlaying;
+        isPlaying = false;
+        el.btnExportVideo.disabled = true;
+        el.exportOverlay.classList.add("show");
+        el.exportFormatInfo.textContent = `${format.label} · ${canvas.width}×${canvas.height} · 60fps`;
+        el.exportProgressFill.style.width = "0%";
+        el.exportPercent.textContent = "0%";
+
+        try {
+          const audioStream = audioEngine.createExportStream(true);
+          const videoStream = canvas.captureStream(60);
+          const combined = new MediaStream([
+            ...videoStream.getVideoTracks(),
+            ...audioStream.getAudioTracks(),
+          ]);
+
+          const recorder = new MediaRecorder(combined, {
+            mimeType: format.mime,
+            videoBitsPerSecond: 12_000_000,
+            audioBitsPerSecond: 192_000,
+          });
+
+          const chunks = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+
+          const donePromise = new Promise((resolve) => {
+            recorder.onstop = resolve;
+          });
+
+          // 提前把所有音效精确排程到 AudioContext 时间轴（绝对零卡顿、0ms 抖动！）
+          const audioStart = audioEngine.ctx.currentTime + 0.08;
+          if (state.soundStyle !== "off") {
+            for (const ev of timeline.charTimes) {
+              audioEngine.playKey(audioStart + ev.time, {
+                style: state.soundStyle,
+                isSpaceOrPunct: ev.isSpaceOrPunct,
+                isFinal: ev.isFinal,
+                pan: (Math.random() - 0.5) * 0.34,
+              });
+            }
+            audioEngine.playMouseClick(audioStart + timeline.clickDown, true, state.soundStyle);
+            audioEngine.playMouseClick(audioStart + timeline.clickUp, false, state.soundStyle);
+            audioEngine.playSendChime(audioStart + timeline.sendTrigger, state.soundStyle);
+          }
+
+          // 先画第 0 帧，启动录制
+          renderer.renderFrame(ctx, state, timeline, 0);
+          recorder.start(100);
+
+          const startPerf = performance.now() + 80;
+          await new Promise((resolve) => {
+            function step() {
+              const elapsed = Math.max(0, (performance.now() - startPerf) / 1000);
+              const clamped = Math.min(state.duration, elapsed);
+              renderer.renderFrame(ctx, state, timeline, clamped);
+              const pct = Math.min(100, Math.round((clamped / state.duration) * 100));
+              el.exportProgressFill.style.width = pct + "%";
+              el.exportPercent.textContent = pct + "%";
+
+              if (elapsed < state.duration + 0.06) {
+                requestAnimationFrame(step);
+              } else {
+                resolve();
+              }
+            }
+            requestAnimationFrame(step);
+          });
+
+          recorder.stop();
+          await donePromise;
+
+          const blob = new Blob(chunks, { type: format.mime });
+          const url = URL.createObjectURL(blob);
+          const safeBrand = (state.brandName || state.brand.id).replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]/g, "");
+          const safeRatio = state.aspect.replace(":", "x");
+          const filename = `AI_Intro_${safeBrand}_${safeRatio}_${state.theme}_${state.duration}s.${format.ext}`;
+
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+          showToast(`导出完成：${filename} (${(blob.size / 1024).toFixed(0)} KB)`);
+        } catch (err) {
+          console.error(err);
+          showToast("导出失败：" + (err && err.message ? err.message : "未知错误"));
+        } finally {
+          audioEngine.restorePlaybackOutput();
+          el.exportOverlay.classList.remove("show");
+          el.btnExportVideo.disabled = false;
+          isExporting = false;
+          isPlaying = prevPlaying;
+          el.btnPlayPause.textContent = isPlaying ? "❚❚" : "▶";
+        }
+      }
+
+      // ==================== 事件绑定 ====================
+      el.themeSwitch.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.theme = btn.dataset.theme;
+          el.themeSwitch.querySelectorAll(".seg-btn").forEach((b) =>
+            b.classList.toggle("active", b.dataset.theme === state.theme)
+          );
+          updateSpecText();
+          renderNow();
+        });
+      });
+
+      el.inputBrandName.addEventListener("input", (e) => {
+        state.brandName = e.target.value;
+        state.customBrandNameEdited = true;
+        updateSpecText();
+        renderNow();
+      });
+
+      el.inputPromptText.addEventListener("input", (e) => {
+        state.promptText = e.target.value;
+        rebuildTimeline();
+        renderNow();
+      });
+
+      el.inputGreetingText.addEventListener("input", (e) => {
+        state.greetingText = e.target.value;
+        renderNow();
+      });
+
+      el.inputReplyStatus.addEventListener("input", (e) => {
+        state.replyStatus = e.target.value;
+        renderNow();
+      });
+
+      el.inputPillsText.addEventListener("input", (e) => {
+        state.pillsText = e.target.value;
+        renderNow();
+      });
+
+      el.rangeDuration.addEventListener("input", (e) => {
+        state.duration = parseFloat(e.target.value);
+        el.durationValLabel.textContent = state.duration.toFixed(1) + " 秒";
+        if (currentTime > state.duration) currentTime = state.duration;
+        rebuildTimeline();
+        renderNow();
+      });
+
+      el.selectSoundStyle.addEventListener("change", (e) => {
+        state.soundStyle = e.target.value;
+      });
+
+      el.chkShowGreeting.addEventListener("change", (e) => {
+        state.showGreeting = e.target.checked;
+        renderNow();
+      });
+
+      el.chkShowPills.addEventListener("change", (e) => {
+        state.showPills = e.target.checked;
+        renderNow();
+      });
+
+      el.chkCameraMotion.addEventListener("change", (e) => {
+        state.enableCameraMotion = e.target.checked;
+        renderNow();
+      });
+
+      el.chkEnableBubble.addEventListener("change", (e) => {
+        state.enableBubble = e.target.checked;
+        rebuildTimeline();
+        renderNow();
+      });
+
+      // 自定义 Logo 上传
+      el.btnUploadLogo.addEventListener("click", () => el.fileLogoInput.click());
+      el.fileLogoInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            state.customLogoImg = img;
+            updateLogoPreviewBox();
+            renderNow();
+            showToast("已替换自定义 Logo");
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      el.btnResetLogo.addEventListener("click", () => {
+        state.customLogoImg = null;
+        updateLogoPreviewBox();
+        renderNow();
+        showToast("已恢复当前厂商官方 Logo");
+      });
+
+      // 播放控制
+      el.btnPlayPause.addEventListener("click", () => {
+        audioEngine.ensureContext();
+        if (isPlaying) {
+          isPlaying = false;
+          el.btnPlayPause.textContent = "▶";
+        } else {
+          if (currentTime >= state.duration - 0.02) {
+            currentTime = 0;
+            resetAudioTriggers(0);
+          }
+          isPlaying = true;
+          el.btnPlayPause.textContent = "❚❚";
+          lastRafTs = null;
+        }
+      });
+
+      el.btnReplay.addEventListener("click", () => restartPlayback(true));
+
+      el.timelineScrubber.addEventListener("input", (e) => {
+        isPlaying = false;
+        el.btnPlayPause.textContent = "▶";
+        currentTime = parseFloat(e.target.value);
+        resetAudioTriggers(currentTime);
+        renderNow();
+      });
+
+      // 导出当前帧 PNG
+      el.btnSnapshot.addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = `AI_Intro_${state.brandName}_${state.aspect.replace(":", "x")}_${state.theme}.png`;
+        a.click();
+        showToast("已保存当前帧高清 PNG");
+      });
+
+      // 导出视频
+      el.btnExportVideo.addEventListener("click", exportVideo);
+
+      // 空格键快捷播放/暂停
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          el.btnPlayPause.click();
+        }
+      });
+
+      window.addEventListener("resize", fitCanvasInViewport);
+
+      // 初始化
+      el.inputBrandName.value = state.brandName;
+      el.inputGreetingText.value = state.greetingText;
+      el.inputReplyStatus.value = state.replyStatus;
+      el.inputPillsText.value = state.pillsText;
+      el.btnPlayPause.textContent = "❚❚";
+
+      initBrandGrid();
+      initRatioGrid();
+      updateLogoPreviewBox();
+      updateCanvasSize();
+      rebuildTimeline();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
